@@ -4,11 +4,18 @@
 
 <!-- [tool call] の行は、表示された行をそのまま貼り付けてください。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 1 のツールの名前：
-- STEP 2 の [tool call]：
-- STEP 3 の [tool call]：
-- STEP 4 の [tool call]：
+- STEP 1 のツールの名前：glossary_search_glossary
+- STEP 2 の [tool call]：glossary_search_glossary({'query': '3レベル'})
+- STEP 3 の [tool call]：fetch_fetch({'url': 'https://modelcontextprotocol.io/'})
+- STEP 4 の [tool call]：aws_aws___search_documentation({'search_phrase': 'Amazon S3 versioning overview', 'topics': ['general']})
 - 気づき・疑問：
+  - 第5回までのエージェント（app.agent）には search_materials と make_quiz の2個のツールが見えたが、MCP のエージェントに見えたのは glossary_search_glossary の1個だけだった。モデルに見えるのは、サーバー（app/mcp_server.py）が公開したツールだけ。説明文は tools.py の search_glossary の docstring と同じで、関数ツールと同じ形（名前・説明文・引数）でモデルに渡っていた。
+  - STEP 2 は、第3回と同じ質問・同じ検索語・同じモデル応答回数（2回）で、答えも同じだった。入力トークンは第3回の 923（ツール3個）から 715（ツール1個）に減った。
+  - 設定ファイルにサーバーを書き足すだけで、コードを変えずにツールが 1 → 2 → 7 個に増えた。入力トークンも STEP 2〜4 で 715 → 2,230 → 6,359 と増えた。外部サーバーの説明文が長いことと、ページ本文や検索結果が渡ることによる。
+  - fetch_fetch の説明文には「このツールでインターネットにアクセスできるようになった」というモデルへの指示があった。AWS のツールの説明文にも「検索結果から直接答える」「トピックは1つに絞る」といった指示があり、モデルはそのとおりに、英語の検索語・トピック general で1回だけ検索して答えた。外部サーバーの説明文は、作者が書いた指示としてモデルに働く。出所を確認してから足す必要がある。
+  - fetch は、ページを取得する前に robots.txt を確認していた（既定の動作）。AWS の read_documentation は、取得先が AWS のドキュメントなどに限られていた。
+  - STEP 4 で AWS に送られたのは、[tool call] の引数（モデルが作った英語の検索語）だった。
+  - 7個のツールをつないだ状態で STEP 2 と同じ質問をすると、呼ばれたツール・検索語・答えは同じなのに、入力トークンが 715 → 5,383 に増えた。使わないツールの説明文も毎回モデルに送られるため、つなぐサーバーを増やすほど、すべての質問の費用が増える。ツールの選び方は正しいままだった。  
 
 ## 宿題
 
