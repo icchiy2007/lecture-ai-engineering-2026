@@ -21,7 +21,15 @@
 
 <!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
 
-- 取り組んだレベル：基礎 / 実装 / 発展
+- 取り組んだレベル：基礎
 - やったこと：
+  - app/mcp_server.py の TODO の下に `server.tool()(tools.get_lecture_summary)` の1行を書き足し、用語集サーバーで get_lecture_summary も公開した。エージェント側（app/mcp_servers.json と app/mcp_agent.py）は変えていない。
+  - `git status` で、変更されたファイルが app/mcp_server.py だけであることを確認した。
 - 結果：
+  - `--list-tools` で、ツールが 7 個から 8 個に増え、glossary_get_lecture_summary が表示された。説明文は tools.py の docstring と同じで、引数は {"lecture": {"title": "Lecture", "type": "integer"}}。
+  - 「第2回では何を学びますか？」の [tool call]：glossary_get_lecture_summary({'lecture': 2})。「第2回」を整数の 2 に直して渡していた。サーバーが data/lectures/02.md の内容を返し、モデルはそれをもとに第2回の内容（事前学習とファインチューニング、SFT、PEFT と LoRA、QLoRA、Colab での演習）を答えた。モデル応答 2 回、入力 5,942 tokens / 出力 199 tokens。
+  - `uv run pytest -q`：24 passed。
 - 気づき・疑問：
+  - エージェントは起動するたびにサーバーへツールの一覧を問い合わせるので、サーバー側に1行足すだけで、エージェント側を変えずにツールが使えるようになった。ツールを足したり直したりする作業を、サーバー側だけで済ませられる。
+  - app/mcp_agent.py の指示文には、最初から「回の内容を聞かれたら get_lecture_summary を使う」と書かれていたが、宿題の前はサーバーがこのツールを公開していなかった。指示文と、サーバーが公開するツールは別々に管理されるので、ずれていないかを確認する必要がある。
+  - 指示文には「答える前に必ず search_glossary で用語集を確認する」ともあるが、今回は search_glossary を呼ばずに get_lecture_summary だけで答えた。第3回の make_quiz のときと同じく、モデルは質問に合う指示を選んで従っているように見えた。
